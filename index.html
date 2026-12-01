@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>香港實時到站查詢｜專屬常用看板・綜合查詢・輕鐵</title>
+  <title>香港實時到站查詢｜專屬常用看板・綜合查詢・輕鐵・交通消息</title>
   <!-- 手機加入主畫面（iOS / Android PWA）設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -110,7 +110,7 @@
             香港實時到站看板
           </h1>
           <p class="text-[10px] sm:text-[11px] text-slate-400 leading-tight truncate">
-            九巴・城巴・小巴・港鐵巴士・輕鐵
+            九巴・城巴・小巴・港鐵巴士・輕鐵・交通消息
           </p>
         </div>
       </div>
@@ -138,25 +138,32 @@
   <!-- 主內容區 -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-3.5 space-y-3.5">
 
-    <!-- 頂部三大主分頁導覽（首頁預設：⭐ 常用） -->
-    <nav id="tabs" class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-card border border-borderc shadow-md">
+    <!-- 頂部四大主分頁導覽（首頁預設：⭐ 常用） -->
+    <nav id="tabs" class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-card border border-borderc shadow-md">
       <button
         data-tab="fav"
-        class="tab-btn py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 bg-fav text-white shadow-sm"
+        class="tab-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 bg-fav text-white shadow-sm"
       >
         <span>⭐ 常用</span>
       </button>
       <button
         data-tab="search"
-        class="tab-btn py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white hover:bg-card2/60"
+        class="tab-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 text-slate-300 hover:text-white hover:bg-card2/60"
       >
-        <span>🚌 綜合查詢</span>
+        <span>🚌 <span class="hidden sm:inline">綜合</span>查詢</span>
       </button>
       <button
         data-tab="lrt"
-        class="tab-btn py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:text-white hover:bg-card2/60"
+        class="tab-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 text-slate-300 hover:text-white hover:bg-card2/60"
       >
         <span>🚆 輕鐵</span>
+      </button>
+      <button
+        data-tab="traffic"
+        class="tab-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 text-slate-300 hover:text-white hover:bg-card2/60"
+      >
+        <span>🚦 交通<span class="hidden sm:inline">消息</span></span>
+        <span id="trafficBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none bg-rose-500 text-white">0</span>
       </button>
     </nav>
 
@@ -164,6 +171,9 @@
     <!-- 1. ⭐ 首頁：專屬常用看板（4 大場景 Tab + Thread 分組卡片 + 第一班車） -->
     <!-- ===================================================================== -->
     <section id="sec-fav" class="space-y-3">
+      <!-- 運輸署即時交通快訊橫幅（有特別交通消息或屯門相關事故時自動顯示） -->
+      <div id="favTrafficAlert" class="hidden"></div>
+
       <!-- 場景切換與子分組篩選面板 -->
       <div class="bg-card border border-borderc rounded-2xl p-3 sm:p-3.5 shadow-xl space-y-2.5">
         <!-- 四大預設場景 + 自訂收藏分頁 -->
@@ -389,6 +399,71 @@
       </div>
     </section>
 
+    <!-- ===================================================================== -->
+    <!-- 4. 🚦 運輸署即時特別交通消息（Special Traffic News v2 / v1）          -->
+    <!-- ===================================================================== -->
+    <section id="sec-traffic" class="hidden space-y-3.5">
+      <div class="bg-card border border-borderc rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+        <!-- 標題與官方連結 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
+              <span>🚦 運輸署即時特別交通消息</span>
+            </h2>
+            <p id="trafficMetaInfo" class="text-[11px] text-slate-400 mt-0.5">
+              正在連線運輸署開放數據…
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a
+              href="https://www.td.gov.hk/tc/special_news/spnews.htm"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-2.5 py-1.5 rounded-xl bg-card2 hover:bg-slate-600 border border-borderc text-slate-200 text-xs font-semibold transition-colors"
+            >
+              官方網頁 ↗
+            </a>
+            <button
+              id="trafficRefreshBtn"
+              class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs font-bold shadow-sm transition-all"
+            >
+              更新消息
+            </button>
+          </div>
+        </div>
+
+        <!-- 關鍵字搜尋框 -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+          <input
+            type="text"
+            id="trafficSearchInput"
+            placeholder="搜尋道路或關鍵字（例：屯門公路、汀九橋、西隧、輕鐵、意外）…"
+            class="w-full pl-10 pr-3.5 py-2 rounded-xl bg-bg border border-borderc text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500"
+          />
+        </div>
+
+        <!-- 地區／類別快速過濾列 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="trafficFilterBar" class="flex flex-wrap items-center gap-1.5">
+            <button data-tfilter="ALL" class="t-filter-btn px-3 py-1 rounded-full text-xs font-bold border transition-all bg-white text-bg border-white">全部</button>
+            <button data-tfilter="TM" class="t-filter-btn px-3 py-1 rounded-full text-xs font-semibold border transition-all bg-card2 text-slate-200 border-borderc hover:border-amber-400">🏠 屯門／新界西</button>
+            <button data-tfilter="ROAD" class="t-filter-btn px-3 py-1 rounded-full text-xs font-semibold border transition-all bg-card2 text-slate-200 border-borderc hover:border-rose-400">🚗 道路事故</button>
+            <button data-tfilter="PT" class="t-filter-btn px-3 py-1 rounded-full text-xs font-semibold border transition-all bg-card2 text-slate-200 border-borderc hover:border-sky-400">🚌 公共運輸</button>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+            <input type="checkbox" id="trafficHideCleared" class="rounded bg-bg border-borderc text-rose-500 focus:ring-rose-500" />
+            <span>隱藏已解封</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 交通消息列表 -->
+      <div id="trafficList" class="space-y-2.5"></div>
+    </section>
+
   </main>
 
   <!-- 備份／匯入／快取設定彈窗 -->
@@ -455,7 +530,7 @@
 
   <!-- 頁尾 -->
   <footer class="max-w-4xl w-full mx-auto px-4 py-5 text-center text-[11px] text-slate-500">
-    數據來源：DATA.GOV.HK（九巴／城巴／運輸署專線小巴／港鐵輕鐵及港鐵巴士官方實時 API）及 hk-bus-crawling 每日同步站名庫
+    數據來源：DATA.GOV.HK（九巴／城巴／運輸署專線小巴及特別交通消息／港鐵輕鐵及港鐵巴士官方實時 API）及 hk-bus-crawling 每日同步站名庫
   </footer>
 
   <!-- Toast 通知（取代 alert） -->
@@ -465,8 +540,9 @@
     /**
      * =========================================================================
      * 香港實時到站看板｜核心應用程式
-     * 包含：59 條預設場景常用路線・首頁緊湊第一班車設計・點擊展開及路線詳情・
-     *       九巴/城巴/小巴/港鐵巴士綜合查詢(反方向)・輕鐵按路線搵站
+     * 包含：60 條預設場景常用路線・首頁緊湊第一班車設計・點擊展開及路線詳情・
+     *       九巴/城巴/小巴/港鐵巴士綜合查詢(反方向)・輕鐵按路線搵站・
+     *       運輸署即時特別交通消息（支援屯門／新界西快訊橫幅與過濾）
      * =========================================================================
      */
 
@@ -475,6 +551,15 @@
     const GMB_API = "https://data.etagmb.gov.hk";
     const LRT_API = "https://rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule";
     const MTR_BUS_API = "https://rt.data.gov.hk/v1/transport/mtr/bus/getSchedule";
+
+    // 運輸署特別交通消息官方 XML（第二代繁中 + 第一代繁中／英文）
+    const TD_TRAFFIC_V2_TC = "https://www.td.gov.hk/tc/special_news/trafficnews.xml";
+    const TD_TRAFFIC_V1_TC = "https://resource.data.one.gov.hk/td/tc/specialtrafficnews.xml";
+    const TD_TRAFFIC_V1_EN = "https://resource.data.one.gov.hk/td/en/specialtrafficnews.xml";
+
+    // 屯門／新界西主要幹道與公共交通關鍵字比對
+    const TUEN_MUN_TRAFFIC_REGEX = /屯門|皇珠路|海皇路|龍門路|青山公路|青雲路|屯興路|杯渡路|屯赤|屯門至赤鱲角|汀九|大欖|青朗|深井|掃管笏|小欖|三聖|兆康|洪水橋|元朗|天水圍|輕鐵|深圳灣|荃灣路|西區海底隧道|西隧|三號幹線|3號幹線/i;
+
     const HKBUS_DB_URLS = [
       "https://hkbus.github.io/hk-bus-crawling/routeFareList.min.json",
       "https://cdn.jsdelivr.net/gh/hkbus/hk-bus-crawling@gh-pages/routeFareList.min.json",
@@ -487,7 +572,7 @@
     const REGION_ZH = { HKI: "港島", KLN: "九龍", NT: "新界" };
 
     // =========================================================================
-    // 1. 首頁四大場景分頁 + 59 條永久預設常用路線（完全對應附件表格）
+    // 1. 首頁四大場景分頁 + 60 條永久預設常用路線
     // =========================================================================
     const PRESET_SCENES = [
       { id: "wife", label: "老婆返放工", short: "老婆返放", icon: "👩", activeClass: "bg-rose-600 border-rose-500 text-white shadow-md shadow-rose-950/50", threadAccent: "text-rose-300 bg-rose-500/15 border-rose-500/30" },
@@ -530,7 +615,7 @@
       { id: "h_05", tab: "husband", thread: "放工", type: "kmb", route: "67X", destLabel: "屯門兆康苑", stopLabel: "旺角快富街", destMatch: ["兆康"], stopMatch: ["快富街"] },
       { id: "h_06", tab: "husband", thread: "放工", type: "kmb", route: "58X", destLabel: "屯門良景邨", stopLabel: "旺角快富街", destMatch: ["良景"], stopMatch: ["快富街"] },
 
-      // ===== Tab 3: 屯門區 (31 條) =====
+      // ===== Tab 3: 屯門區 (32 條) =====
       // 屋企出發 (8)
       { id: "tm_01", tab: "tuenmun", thread: "屋企出發", type: "mtrbus", route: "K52", destLabel: "龍鼓灘", stopLabel: "屯門中央廣場", destMatch: ["龍鼓灘"], stopMatch: ["屯門中央廣場", "中央廣場"] },
       { id: "tm_02", tab: "tuenmun", thread: "屋企出發", type: "gmb", region: "NT", route: "41", destLabel: "屯門市中心", stopLabel: "恆富街, 近南浪海灣五座", destMatch: ["置樂", "市中心", "龍門居"], stopMatch: ["南浪海灣", "恒富街", "恆富街", "中央廣場"] },
@@ -789,7 +874,17 @@
 
       // 自訂收藏
       customFavs: [],
-      countdown: 30
+      countdown: 30,
+
+      // 運輸署即時特別交通消息
+      trafficItems: [],
+      trafficFilter: "ALL",
+      trafficSearch: "",
+      trafficHideCleared: false,
+      trafficLastFetch: 0,
+      trafficSourceLabel: "",
+      trafficError: "",
+      trafficLoading: false
     };
 
     const $ = (id) => document.getElementById(id);
@@ -831,6 +926,18 @@
         const res = await fetch(url, { ...options, signal: ctrl.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    async function fetchTextWithTimeout(url, timeoutMs = 10000) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.text();
       } finally {
         clearTimeout(t);
       }
@@ -1029,7 +1136,6 @@
       return { hasTime: true, minNum: diff, shortNum: String(diff), unit: "分鐘", label: `${diff} 分鐘`, clock, isNow: false };
     }
 
-    // 將任何交通工具嘅 ETA 轉為統一陣列 [{ shortNum, unit, label, clock, sub, isNow }]
     function normalizeKmbCtbRows(rows) {
       return (rows || []).slice(0, 3).map(x => {
         const f = fmtIsoEta(x.eta);
@@ -1165,7 +1271,7 @@
     }
 
     // =========================================================================
-    // 7. 預設 59 條常用路線自動配對官方站點 ID（配對後永久快取於 localStorage）
+    // 7. 預設 60 條常用路線自動配對官方站點 ID（配對後永久快取於 localStorage）
     // =========================================================================
     async function resolvePresetItem(preset) {
       if (preset.type === "lrt_route") {
@@ -1187,7 +1293,6 @@
             .filter(r => r.route === preset.route)
             .sort((a, b) => Number(a.service_type) - Number(b.service_type));
 
-          // 先找目的地吻合的路線方向，再檢查車站名稱
           const ordered = [
             ...candidates.filter(r => matchKeywords(r.dest_tc, preset.destMatch)),
             ...candidates.filter(r => !matchKeywords(r.dest_tc, preset.destMatch))
@@ -1213,7 +1318,6 @@
             } catch {}
           }
         } else if (preset.type === "ctb") {
-          // 預載 hk-bus-crawling 站名表加速比對（不阻斷）
           await ensureMtrBusDbLoaded().catch(() => {});
           const routeInfo = await fetchJson(`${CTB_API}/route/CTB/${encodeURIComponent(preset.route)}`, {}, 10000);
           const d = routeInfo.data || {};
@@ -1232,7 +1336,6 @@
               const stops = rs.data || [];
               if (!stops.length) continue;
 
-              // 先用記憶體站名表快速找，搵唔到先批次向 CTB 查站名
               let matchedStop = null;
               for (const st of stops) {
                 const fastName = state.ctbStopNameCache.get(st.stop)?.tc || state.hkBusStopList?.[st.stop]?.name?.zh;
@@ -1269,7 +1372,6 @@
               dirPairs.push({ route_id: v.route_id, route_seq: dir.route_seq, dest_tc: dir.dest_tc || "", desc: v.description_tc || "" });
             }
           }
-          // 優先正班與目的地相符者
           const ordered = [
             ...dirPairs.filter(x => matchKeywords(x.dest_tc, preset.destMatch)),
             ...dirPairs.filter(x => !matchKeywords(x.dest_tc, preset.destMatch))
@@ -1322,7 +1424,7 @@
       return promise;
     }
 
-    // 統一讀取一條已解析站點（或自訂收藏）嘅實時 ETA，內置同一輪請求去重（LRT 同站 / MTRBus 同線）
+    // 統一讀取一條已解析站點（或自訂收藏）嘅實時 ETA，內置同一輪請求去重
     async function fetchNormalizedEtaForItem(item, batchCache) {
       if (item.type === "kmb") {
         const res = await fetchJson(`${KMB_API}/eta/${encodeURIComponent(item.stop)}/${encodeURIComponent(item.route)}/${encodeURIComponent(item.service_type)}`, {}, 10000);
@@ -1369,7 +1471,6 @@
           batchCache.set(ck, fetchJson(`${LRT_API}?station_id=${item.stationId}&with_special=1`, {}, 10000));
         }
         const data = await batchCache.get(ck);
-        // 若收藏整個輕鐵站，整理最近到站班次
         const all = [];
         for (const p of (data.platform_list || [])) {
           for (const r of (p.route_list || [])) {
@@ -1496,7 +1597,7 @@
       el.dataset.rowKey = rowModel.rowKey;
       el.innerHTML = `
         <div class="row-summary flex items-center justify-between gap-2.5 px-3 sm:px-3.5 py-2.5 cursor-pointer hover:bg-card2/50 active:bg-card2/70 select-none">
-          <!-- 左側：固定寬度路線徽章（垂直對齊更易掃視） -->
+          <!-- 左側：固定寬度路線徽章 -->
           <div class="w-[62px] sm:w-[68px] shrink-0 flex flex-col items-center justify-center rounded-xl py-1 px-1 ${meta.badge} shadow-sm">
             <span class="text-sm sm:text-[15px] font-black leading-none tracking-tight">${esc(routeBadgeText)}</span>
             ${subBadge ? `<span class="text-[9px] font-bold opacity-85 leading-none mt-0.5">${esc(subBadge)}</span>` : ""}
@@ -1546,7 +1647,6 @@
         </div>
       `;
 
-      // 綁定展開／收合
       el.querySelector(".row-summary").onclick = () => {
         const drawer = el.querySelector(".row-drawer");
         const chev = el.querySelector(".expand-chevron");
@@ -1561,13 +1661,11 @@
         }
       };
 
-      // 綁定路線詳情入口
       el.querySelector('[data-action="detail"]').onclick = (e) => {
         e.stopPropagation();
         openRouteDetailFromItem(rowModel);
       };
 
-      // 綁定單獨刷新
       el.querySelector('[data-action="refresh-one"]').onclick = (e) => {
         e.stopPropagation();
         loadSingleFavRow(rowModel, el, new Map());
@@ -1608,7 +1706,6 @@
       }
     }
 
-    // 渲染首頁整個常用看板（依場景分頁與 Thread 分組卡片）
     async function renderFavDashboard() {
       renderThreadBar();
       const container = $("favList");
@@ -1616,7 +1713,6 @@
       const batchCache = new Map();
       const loadTasks = [];
 
-      // A. 自訂收藏分頁
       if (state.activeScene === "custom") {
         if (!state.customFavs.length) {
           container.innerHTML = `
@@ -1666,7 +1762,6 @@
         });
         container.appendChild(card);
       } else {
-        // B. 四大預設場景分頁
         const sceneMeta = PRESET_SCENES.find(s => s.id === state.activeScene) || PRESET_SCENES[0];
         const threads = getSceneThreads(state.activeScene)
           .filter(th => state.activeThread === "ALL" || state.activeThread === th);
@@ -1715,7 +1810,6 @@
       $("favLastTime").textContent = `(${nowClock()})`;
     }
 
-    // 從首頁任何常用路線點擊「路線詳情 ＞」跳轉到對應詳細沿途車站頁
     async function openRouteDetailFromItem(rowModel) {
       const target = rowModel.resolved || rowModel.raw;
       if (rowModel.type === "lrt_route") {
@@ -1731,7 +1825,6 @@
         return;
       }
 
-      // 巴士／小巴／港鐵巴士：切至「綜合查詢」並自動搜尋＋鎖定對應方向與車站
       switchMainTab("search");
       state.companyFilter = rowModel.type;
       updateCompanyFilterUI();
@@ -1802,7 +1895,6 @@
       const dirs = [];
       const tasks = [];
 
-      // 1) 九巴 / 龍運
       if (filter === "ALL" || filter === "kmb") {
         tasks.push((async () => {
           try {
@@ -1826,7 +1918,6 @@
         })());
       }
 
-      // 2) 城巴 CTB
       if (filter === "ALL" || filter === "ctb") {
         tasks.push((async () => {
           try {
@@ -1856,7 +1947,6 @@
         })());
       }
 
-      // 3) 專線小巴 GMB
       if (filter === "ALL" || filter === "gmb") {
         tasks.push((async () => {
           try {
@@ -1884,7 +1974,6 @@
         })());
       }
 
-      // 4) 港鐵巴士 MTR Bus（真實站名庫優先，後備直接查官方 API）
       if (filter === "ALL" || filter === "mtrbus") {
         tasks.push((async () => {
           try {
@@ -1929,7 +2018,6 @@
       state.unifiedDirections = dirs;
       renderUnifiedDirections();
 
-      // 決定自動展開哪一個方向
       let autoIdx = 0;
       if (typeof options.autoSelectMatcher === "function") {
         const matchedIdx = dirs.findIndex(options.autoSelectMatcher);
@@ -1976,7 +2064,6 @@
       });
     }
 
-    // 尋找當前選定路線嘅反方向索引
     function findReverseDirectionIndex(dir) {
       if (!dir) return -1;
       return state.unifiedDirections.findIndex(cand => {
@@ -2008,7 +2095,6 @@
       $("selectedRouteRemark").classList.add("hidden");
       $("unifiedStopFilter").value = "";
 
-      // 顯示或隱藏「反方向」按鈕
       const revIdx = findReverseDirectionIndex(dir);
       const revBtn = $("reverseDirBtn");
       if (revIdx >= 0) {
@@ -2052,7 +2138,6 @@
         $("selectedStopCount").textContent = `共 ${stops.length} 個站`;
         renderUnifiedStops();
 
-        // 若為城巴，批次背景補齊未快取站名
         if (dir.type === "ctb") {
           const uncached = stops.filter(s => s.name_tc.startsWith("載入中 ("));
           const batchSize = 6;
@@ -2070,7 +2155,6 @@
           }
         }
 
-        // 若從首頁「路線詳情」跳轉過嚟，自動定位並展開該車站
         if (autoOpenStopId != null) {
           const target = stops.find(s => String(s.stopId) === String(autoOpenStopId) || String(s.seq) === String(autoOpenStopId));
           if (target) {
@@ -2170,7 +2254,6 @@
             state.openStopKey = null;
             return;
           }
-          // 收起先前展開的站點
           if (state.openStopKey) {
             const prev = $(`ueta-box-${state.openStopKey}`);
             if (prev) prev.classList.add("hidden");
@@ -2197,7 +2280,6 @@
         const batchCache = new Map();
         const entries = await fetchNormalizedEtaForItem(item, batchCache);
 
-        // 若為港鐵巴士，同步顯示官方特別服務備註
         if (dir.type === "mtrbus" && batchCache.has(`mtrbus:${dir.route}`)) {
           const mtrData = await batchCache.get(`mtrbus:${dir.route}`);
           const remark = [mtrData.routeStatusRemarkTitle, mtrData.routeStatusRemarkContent].filter(Boolean).join("：");
@@ -2214,7 +2296,6 @@
       }
     }
 
-    // 綜合查詢事件綁定
     $("unifiedSearchBtn").onclick = () => runUnifiedSearch();
     $("unifiedInput").addEventListener("keydown", e => { if (e.key === "Enter") runUnifiedSearch(); });
     $("unifiedInput").addEventListener("input", () => {
@@ -2486,7 +2567,6 @@
       }
     }
 
-    // 輕鐵事件綁定
     $("lrtModeRouteBtn").onclick = () => setLrtMode("route");
     $("lrtModeStationBtn").onclick = () => setLrtMode("station");
     $("lrtReverseDirBtn").onclick = () => {
@@ -2503,6 +2583,411 @@
     $("lrtArea").addEventListener("change", renderLrtStationList);
 
     // =========================================================================
+    // 10.5. 🚦 運輸署即時特別交通消息（支援 v2 / v1 XML 與 CORS 自動後備代理）
+    // =========================================================================
+    function getXmlTagText(node, tagName) {
+      const el = node.getElementsByTagName(tagName)[0];
+      return el ? (el.textContent || "").trim() : "";
+    }
+
+    function parseTdDate(raw) {
+      if (!raw) return null;
+      const cleaned = raw.trim().replace(/\//g, "-");
+      const d = new Date(cleaned);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatTdTimeLabel(rawDate) {
+      const d = parseTdDate(rawDate);
+      if (!d) return { clock: rawDate || "--", relative: "" };
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+      let relative = "";
+      if (diffMin >= 0 && diffMin < 2) relative = "剛剛";
+      else if (diffMin >= 2 && diffMin < 60) relative = `${diffMin} 分鐘前`;
+      else if (diffMin >= 60 && diffMin < 1440) relative = `${Math.floor(diffMin / 60)} 小時前`;
+      return { clock: `${mm}/${dd} ${hh}:${mi}`, relative };
+    }
+
+    function parseTrafficNewsXml(xmlText) {
+      if (!xmlText || !xmlText.trim().startsWith("<")) {
+        throw new Error("非有效 XML 格式");
+      }
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, "text/xml");
+      if (doc.querySelector("parsererror")) {
+        throw new Error("XML 解析失敗");
+      }
+      const rootTag = (doc.documentElement?.tagName || "").toLowerCase();
+      if (!rootTag || rootTag === "html") {
+        throw new Error("回傳內容非交通消息 XML");
+      }
+
+      const nodes = Array.from(doc.getElementsByTagName("message"));
+      const items = nodes.map((m, idx) => {
+        // 相容第二代 (trafficnews.xml) 與第一代 (specialtrafficnews.xml) 欄位名稱
+        const contentCn = getXmlTagText(m, "CONTENT_CN") || getXmlTagText(m, "ChinText") || getXmlTagText(m, "ChinShort");
+        const contentEn = getXmlTagText(m, "CONTENT_EN") || getXmlTagText(m, "EngText") || getXmlTagText(m, "EngShort");
+        const headingCn = getXmlTagText(m, "INCIDENT_HEADING_CN");
+        const detailCn = getXmlTagText(m, "INCIDENT_DETAIL_CN");
+        const locationCn = getXmlTagText(m, "LOCATION_CN");
+        const districtCn = getXmlTagText(m, "DISTRICT_CN");
+        const directionCn = getXmlTagText(m, "DIRECTION_CN");
+        const nearCn = getXmlTagText(m, "NEAR_LANDMARK_CN");
+        const betweenCn = getXmlTagText(m, "BETWEEN_LANDMARK_CN");
+        const statusCn = getXmlTagText(m, "INCIDENT_STATUS_CN") || getXmlTagText(m, "CurrentStatus");
+        const statusEn = getXmlTagText(m, "INCIDENT_STATUS_EN");
+        const dateRaw = getXmlTagText(m, "ANNOUNCEMENT_DATE") || getXmlTagText(m, "ReferenceDate");
+        const incidentNo = getXmlTagText(m, "INCIDENT_NUMBER") || getXmlTagText(m, "msgID") || `TD-${idx + 1}`;
+        const id = getXmlTagText(m, "ID") || incidentNo;
+
+        const fullSearchText = [headingCn, detailCn, locationCn, districtCn, directionCn, nearCn, betweenCn, contentCn, contentEn, incidentNo].join(" ");
+        const isCleared = /解封|重開|清理|恢復正常|取消|已完結|cleared|re-?open|cancel/i.test(`${statusCn} ${statusEn} ${contentCn}`);
+        const isPublicTransport = /公共運輸|巴士|港鐵|輕鐵|電車|渡輪|小巴|鐵路|列車|public transport|mtr|bus|ferry/i.test(`${headingCn} ${detailCn} ${contentCn}`);
+        const isTuenMun = TUEN_MUN_TRAFFIC_REGEX.test(fullSearchText);
+
+        let headline = "";
+        if (locationCn) {
+          headline = locationCn;
+          if (directionCn) headline += `（往${directionCn.replace(/^往/, "")}方向）`;
+          if (nearCn && betweenCn) headline += ` 介乎${nearCn}與${betweenCn}`;
+          else if (nearCn) headline += ` 近${nearCn}`;
+        } else if (headingCn || detailCn) {
+          headline = [headingCn, detailCn].filter(Boolean).join("・");
+        } else {
+          const base = contentCn || contentEn;
+          headline = base.slice(0, 34) + (base.length > 34 ? "…" : "");
+        }
+
+        const parsedDate = parseTdDate(dateRaw);
+        return {
+          id,
+          incidentNo,
+          headingCn: headingCn || (isPublicTransport ? "公共運輸服務" : "特別交通消息"),
+          detailCn,
+          districtCn,
+          headline,
+          contentCn: contentCn || contentEn,
+          contentEn,
+          statusCn: statusCn || (isCleared ? "最新情況" : "特別消息"),
+          statusEn,
+          dateRaw,
+          timestamp: parsedDate ? parsedDate.getTime() : 0,
+          isCleared,
+          isPublicTransport,
+          isTuenMun,
+          searchText: fullSearchText.toLowerCase()
+        };
+      }).filter(it => it.contentCn);
+
+      // 依公告時間由最新至最舊排列
+      items.sort((a, b) => b.timestamp - a.timestamp);
+      return items;
+    }
+
+    async function fetchTrafficNews(silent = false) {
+      if (state.trafficLoading) return;
+      state.trafficLoading = true;
+      state.trafficError = "";
+
+      if (!silent && state.tab === "traffic") {
+        $("trafficMetaInfo").textContent = "正在更新運輸署特別交通消息…";
+      }
+
+      const bust = `_t=${Date.now()}`;
+      const v2Url = `${TD_TRAFFIC_V2_TC}?${bust}`;
+      const v1TcUrl = `${TD_TRAFFIC_V1_TC}?${bust}`;
+      const v1EnUrl = `${TD_TRAFFIC_V1_EN}?${bust}`;
+
+      // 優先直連官方開放數據，若瀏覽器受 CORS 限制則自動切換只讀 CORS 代理
+      const sources = [
+        { label: "運輸署 v2 直連", url: v2Url },
+        { label: "DATA.GOV.HK 繁中直連", url: v1TcUrl },
+        { label: "DATA.GOV.HK v1 直連", url: v1EnUrl },
+        { label: "運輸署 v2 (AllOrigins)", url: `https://api.allorigins.win/raw?url=${encodeURIComponent(v2Url)}` },
+        { label: "運輸署 v2 (CorsProxy)", url: `https://corsproxy.io/?url=${encodeURIComponent(TD_TRAFFIC_V2_TC)}` },
+        { label: "運輸署 v2 (CodeTabs)", url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(TD_TRAFFIC_V2_TC)}` },
+        { label: "DATA.GOV.HK 繁中 (AllOrigins)", url: `https://api.allorigins.win/raw?url=${encodeURIComponent(v1TcUrl)}` }
+      ];
+
+      let loaded = false;
+      let lastErr = "";
+
+      for (const src of sources) {
+        try {
+          const xmlText = await fetchTextWithTimeout(src.url, 9500);
+          const items = parseTrafficNewsXml(xmlText);
+          state.trafficItems = items;
+          state.trafficLastFetch = Date.now();
+          state.trafficSourceLabel = src.label;
+          loaded = true;
+          break;
+        } catch (err) {
+          lastErr = err.message || "連線失敗";
+        }
+      }
+
+      state.trafficLoading = false;
+      if (!loaded) {
+        state.trafficError = lastErr || "未能連線運輸署伺服器";
+      }
+
+      updateTrafficBadgeAndHomeBanner();
+      if (state.tab === "traffic") {
+        renderTrafficNewsView();
+      }
+    }
+
+    function updateTrafficBadgeAndHomeBanner() {
+      const activeItems = state.trafficItems.filter(x => !x.isCleared);
+      const tmActiveItems = activeItems.filter(x => x.isTuenMun);
+      const badge = $("trafficBadge");
+
+      if (activeItems.length > 0) {
+        badge.textContent = activeItems.length > 99 ? "99+" : String(activeItems.length);
+        badge.classList.remove("hidden");
+        badge.className = `px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none ${
+          tmActiveItems.length > 0 ? "bg-rose-500 text-white animate-pulse" : "bg-amber-500 text-slate-950"
+        }`;
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      // 首頁「⭐ 常用」頂部即時快訊橫幅
+      const banner = $("favTrafficAlert");
+      if (!banner) return;
+
+      if (tmActiveItems.length > 0) {
+        const top = tmActiveItems[0];
+        const tInfo = formatTdTimeLabel(top.dateRaw);
+        banner.classList.remove("hidden");
+        banner.innerHTML = `
+          <button
+            id="jumpTmTrafficBtn"
+            class="w-full text-left bg-rose-500/15 hover:bg-rose-500/20 border border-rose-500/45 rounded-2xl px-3.5 py-2.5 shadow-lg transition-all flex items-center justify-between gap-2.5"
+          >
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black">🚦 屯門／新界西快訊</span>
+                <span class="text-[11px] font-bold text-rose-200">${tmActiveItems.length} 則相關・共 ${activeItems.length} 則特別消息</span>
+                ${tInfo.relative ? `<span class="text-[10px] text-rose-300/80">${esc(tInfo.relative)}</span>` : ""}
+              </div>
+              <div class="text-xs font-bold text-white truncate mt-1">${esc(top.headline)}：${esc(top.contentCn)}</div>
+            </div>
+            <span class="text-xs font-extrabold text-rose-300 shrink-0">查看 ＞</span>
+          </button>
+        `;
+        $("jumpTmTrafficBtn").onclick = () => {
+          state.trafficFilter = "TM";
+          updateTrafficFilterUI();
+          switchMainTab("traffic");
+        };
+      } else if (activeItems.length > 0) {
+        const top = activeItems[0];
+        banner.classList.remove("hidden");
+        banner.innerHTML = `
+          <button
+            id="jumpAllTrafficBtn"
+            class="w-full text-left bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/35 rounded-2xl px-3.5 py-2 shadow-md transition-all flex items-center justify-between gap-2.5"
+          >
+            <div class="min-w-0 flex-1 flex items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-500/25 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold shrink-0">🚦 交通消息 (${activeItems.length})</span>
+              <span class="text-xs text-slate-200 truncate">${esc(top.headline)}</span>
+            </div>
+            <span class="text-xs font-bold text-amber-300 shrink-0">查看 ＞</span>
+          </button>
+        `;
+        $("jumpAllTrafficBtn").onclick = () => {
+          state.trafficFilter = "ALL";
+          updateTrafficFilterUI();
+          switchMainTab("traffic");
+        };
+      } else {
+        banner.classList.add("hidden");
+        banner.innerHTML = "";
+      }
+    }
+
+    function updateTrafficFilterUI() {
+      const activeStyles = {
+        ALL: "t-filter-btn px-3 py-1 rounded-full text-xs font-bold border transition-all bg-white text-bg border-white",
+        TM: "t-filter-btn px-3 py-1 rounded-full text-xs font-bold border transition-all bg-amber-500 text-slate-950 border-amber-400",
+        ROAD: "t-filter-btn px-3 py-1 rounded-full text-xs font-bold border transition-all bg-rose-600 text-white border-rose-500",
+        PT: "t-filter-btn px-3 py-1 rounded-full text-xs font-bold border transition-all bg-sky-600 text-white border-sky-500"
+      };
+      const inactiveStyle = "t-filter-btn px-3 py-1 rounded-full text-xs font-semibold border transition-all bg-card2 text-slate-200 border-borderc hover:border-slate-500";
+      document.querySelectorAll(".t-filter-btn").forEach(btn => {
+        const f = btn.dataset.tfilter;
+        btn.className = f === state.trafficFilter ? activeStyles[f] : inactiveStyle;
+      });
+    }
+
+    function renderTrafficNewsView() {
+      const listEl = $("trafficList");
+      const metaEl = $("trafficMetaInfo");
+
+      if (state.trafficLoading && !state.trafficLastFetch) {
+        metaEl.textContent = "正在讀取運輸署即時特別交通消息…";
+        listEl.innerHTML = `
+          <div class="bg-card border border-borderc rounded-2xl p-8 flex flex-col items-center justify-center gap-2.5 text-slate-400">
+            <span class="w-6 h-6 border-2 border-slate-600 border-t-rose-500 rounded-full animate-spin"></span>
+            <span class="text-xs font-medium">連線運輸署開放數據中…</span>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.trafficError && !state.trafficLastFetch) {
+        metaEl.innerHTML = `<span class="text-rose-400">讀取失敗：${esc(state.trafficError)}</span>`;
+        listEl.innerHTML = `
+          <div class="bg-rose-500/10 border border-rose-500/40 rounded-2xl p-5 text-center space-y-3">
+            <div class="text-2xl">⚠️</div>
+            <div class="text-sm font-bold text-rose-200">暫時未能直接讀取運輸署 XML 數據</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              可能因瀏覽器跨網域（CORS）限制或代理伺服器繁忙所致，你可以重試或直接打開運輸署官方特別交通消息頁。
+            </p>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button id="retryTrafficBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">重新連線</button>
+              <a href="https://www.td.gov.hk/tc/special_news/spnews.htm" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-card2 hover:bg-slate-600 border border-borderc text-white text-xs font-bold">
+                打開運輸署官方頁 ↗
+              </a>
+            </div>
+          </div>
+        `;
+        $("retryTrafficBtn").onclick = () => fetchTrafficNews(false);
+        return;
+      }
+
+      const activeCount = state.trafficItems.filter(x => !x.isCleared).length;
+      const tmCount = state.trafficItems.filter(x => x.isTuenMun && !x.isCleared).length;
+      const timeStr = state.trafficLastFetch ? new Date(state.trafficLastFetch).toTimeString().slice(0, 8) : "--";
+      metaEl.innerHTML = `共 <strong>${state.trafficItems.length}</strong> 則消息（進行中 ${activeCount}・屯門／新界西 ${tmCount}）｜更新：${timeStr}`;
+
+      const kw = state.trafficSearch.trim().toLowerCase();
+      const filtered = state.trafficItems.filter(item => {
+        if (state.trafficHideCleared && item.isCleared) return false;
+        if (state.trafficFilter === "TM" && !item.isTuenMun) return false;
+        if (state.trafficFilter === "ROAD" && item.isPublicTransport) return false;
+        if (state.trafficFilter === "PT" && !item.isPublicTransport) return false;
+        if (kw && !item.searchText.includes(kw)) return false;
+        return true;
+      });
+
+      if (!state.trafficItems.length) {
+        listEl.innerHTML = `
+          <div class="bg-card border border-emerald-500/35 rounded-2xl p-8 text-center space-y-2 shadow-lg">
+            <div class="text-3xl">✅</div>
+            <div class="text-sm font-extrabold text-emerald-300">現時未有特別交通消息</div>
+            <p class="text-xs text-slate-400">全港主要幹道及公共交通服務暫無特別突發事故報告。</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="bg-card border border-borderc rounded-2xl p-7 text-center space-y-2">
+            <div class="text-2xl">🔍</div>
+            <div class="text-sm font-bold text-slate-200">此篩選條件下沒有特別交通消息</div>
+            <p class="text-xs text-slate-400">可切換「全部」或取消「隱藏已解封」查看所有運輸署最新公告。</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item, idx) => {
+        const tInfo = formatTdTimeLabel(item.dateRaw);
+        const statusStyle = item.isCleared
+          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
+          : (/最新|new/i.test(`${item.statusCn} ${item.statusEn}`)
+              ? "bg-rose-500/20 text-rose-300 border-rose-500/45"
+              : "bg-amber-500/20 text-amber-300 border-amber-500/45");
+        const cardBorder = item.isCleared
+          ? "border-borderc/80 opacity-85"
+          : (item.isTuenMun ? "border-amber-500/50" : "border-borderc");
+        const catLabel = item.detailCn && item.detailCn !== item.headingCn
+          ? `${item.headingCn}・${item.detailCn}`
+          : item.headingCn;
+        const enId = `td-en-${idx}`;
+
+        return `
+          <article class="bg-card border ${cardBorder} rounded-2xl p-3.5 sm:p-4 shadow-lg space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${statusStyle}">${esc(item.statusCn)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-card2 text-slate-200 text-[11px] font-bold border border-borderc">${esc(catLabel)}</span>
+                ${item.isTuenMun ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-extrabold">🏠 屯門／新界西</span>` : ""}
+                ${item.districtCn ? `<span class="text-[11px] text-slate-400">${esc(item.districtCn)}</span>` : ""}
+              </div>
+              <div class="text-[11px] font-mono text-slate-400 shrink-0">
+                ${esc(tInfo.clock)}${tInfo.relative ? ` (${esc(tInfo.relative)})` : ""}
+              </div>
+            </div>
+
+            <h3 class="text-sm sm:text-[15px] font-extrabold text-white leading-snug">
+              ${esc(item.headline)}
+            </h3>
+
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+              ${esc(item.contentCn)}
+            </p>
+
+            ${item.contentEn && item.contentEn !== item.contentCn ? `
+              <div class="pt-1">
+                <button
+                  type="button"
+                  data-en-target="${enId}"
+                  class="toggle-en-btn text-[11px] font-semibold text-slate-400 hover:text-accent transition-colors"
+                >顯示英文原文 ▾</button>
+                <p id="${enId}" class="hidden mt-1.5 pt-1.5 border-t border-borderc/60 text-xs text-slate-400 leading-relaxed whitespace-pre-line">
+                  ${esc(item.contentEn)}
+                </p>
+              </div>
+            ` : ""}
+
+            <div class="pt-1.5 border-t border-borderc/50 flex items-center justify-between text-[10px] text-slate-500 font-mono">
+              <span>編號：${esc(item.incidentNo)}</span>
+              <span>${esc(state.trafficSourceLabel)}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".toggle-en-btn").forEach(btn => {
+        btn.onclick = () => {
+          const target = $(btn.dataset.enTarget);
+          if (!target) return;
+          const isHidden = target.classList.toggle("hidden");
+          btn.textContent = isHidden ? "顯示英文原文 ▾" : "收起英文原文 ▴";
+        };
+      });
+    }
+
+    // 交通消息頁事件綁定
+    $("trafficRefreshBtn").onclick = () => {
+      fetchTrafficNews(false);
+      showToast("正在更新運輸署交通消息");
+    };
+    $("trafficSearchInput").addEventListener("input", (e) => {
+      state.trafficSearch = e.target.value;
+      renderTrafficNewsView();
+    });
+    $("trafficFilterBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".t-filter-btn");
+      if (!btn) return;
+      state.trafficFilter = btn.dataset.tfilter;
+      updateTrafficFilterUI();
+      renderTrafficNewsView();
+    });
+    $("trafficHideCleared").addEventListener("change", (e) => {
+      state.trafficHideCleared = e.target.checked;
+      renderTrafficNewsView();
+    });
+
+    // =========================================================================
     // 11. 主分頁導覽・備份設定彈窗・30 秒自動更新計時器
     // =========================================================================
     function switchMainTab(targetTab) {
@@ -2512,15 +2997,23 @@
         const active = t === targetTab;
         const activeStyle = t === "fav"
           ? "bg-fav text-white shadow-sm font-extrabold"
-          : (t === "search" ? "bg-accent text-bg shadow-sm font-extrabold" : "bg-lrt text-white shadow-sm font-extrabold");
-        btn.className = `tab-btn py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 ${
+          : (t === "search"
+              ? "bg-accent text-bg shadow-sm font-extrabold"
+              : (t === "lrt" ? "bg-lrt text-white shadow-sm font-extrabold" : "bg-rose-600 text-white shadow-sm font-extrabold"));
+        btn.className = `tab-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm transition-all flex items-center justify-center gap-1 ${
           active ? activeStyle : "font-bold text-slate-300 hover:text-white hover:bg-card2/60"
         }`;
       });
-      ["fav", "search", "lrt"].forEach(t => {
+      ["fav", "search", "lrt", "traffic"].forEach(t => {
         $(`sec-${t}`).classList.toggle("hidden", t !== targetTab);
       });
       if (targetTab === "fav") renderFavDashboard();
+      if (targetTab === "traffic") {
+        renderTrafficNewsView();
+        if (!state.trafficLastFetch || Date.now() - state.trafficLastFetch > 60000) {
+          fetchTrafficNews(false);
+        }
+      }
     }
 
     $("tabs").addEventListener("click", (e) => {
@@ -2579,6 +3072,9 @@
 
       if (state.tab === "fav") {
         renderFavDashboard();
+        if (manual || Date.now() - state.trafficLastFetch > 120000) {
+          fetchTrafficNews(true);
+        }
       } else if (state.tab === "search" && state.openStopKey) {
         const target = state.selectedStops.find(s => `${s.seq}_${s.stopId}` === state.openStopKey);
         const box = $(`ueta-box-${state.openStopKey}`);
@@ -2594,8 +3090,10 @@
         } else if (state.lrtMode === "station" && state.lrtSelectedStationId) {
           selectLrtStation(state.lrtSelectedStationId);
         }
+      } else if (state.tab === "traffic") {
+        fetchTrafficNews(!manual);
       }
-      if (manual) showToast("已更新實時到站時間");
+      if (manual) showToast("已更新實時數據");
     }
 
     $("refreshBtn").onclick = () => refreshCurrentView(true);
@@ -2627,7 +3125,6 @@
       ctx.save();
       ctx.scale(s, s);
 
-      // 1) 藍天漸層背景（滿版正方形，避免 iOS 自動切圓角時出現黑邊）
       const bgGrad = ctx.createLinearGradient(0, 0, 0, 512);
       bgGrad.addColorStop(0, "#38bdf8");
       bgGrad.addColorStop(0.58, "#0284c7");
@@ -2635,18 +3132,15 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, 512, 512);
 
-      // 柔和白雲與閃亮小點裝飾
       ctx.fillStyle = "rgba(255,255,255,0.16)";
       ctx.beginPath(); ctx.arc(82, 94, 42, 0, Math.PI * 2); ctx.arc(124, 102, 30, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(432, 118, 36, 0, Math.PI * 2); ctx.arc(394, 128, 24, 0, Math.PI * 2); ctx.fill();
 
-      // 2) 車底陰影
       ctx.fillStyle = "rgba(15, 23, 42, 0.36)";
       ctx.beginPath();
       ctx.ellipse(256, 448, 166, 20, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 3) 圓潤 Q 版車轆
       ctx.fillStyle = "#1e293b";
       pathRoundRect(ctx, 148, 394, 54, 50, 20); ctx.fill();
       pathRoundRect(ctx, 310, 394, 54, 50, 20); ctx.fill();
@@ -2654,7 +3148,6 @@
       pathRoundRect(ctx, 162, 412, 26, 20, 8); ctx.fill();
       pathRoundRect(ctx, 324, 412, 26, 20, 8); ctx.fill();
 
-      // 4) 可愛小耳朵側鏡
       ctx.fillStyle = "#9f1239";
       ctx.fillRect(102, 274, 18, 12);
       ctx.fillRect(392, 274, 18, 12);
@@ -2664,7 +3157,6 @@
       pathRoundRect(ctx, 82, 256, 26, 48, 13); ctx.fill(); ctx.stroke();
       pathRoundRect(ctx, 404, 256, 26, 48, 13); ctx.fill(); ctx.stroke();
 
-      // 5) 圓滾滾雙層巴士車身（經典香港紅）
       const busGrad = ctx.createLinearGradient(0, 88, 0, 422);
       busGrad.addColorStop(0, "#fb7185");
       busGrad.addColorStop(0.28, "#e11d48");
@@ -2676,7 +3168,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // 車頂路線電子牌
       ctx.fillStyle = "#0f172a";
       pathRoundRect(ctx, 184, 106, 144, 32, 12);
       ctx.fill();
@@ -2686,20 +3177,17 @@
       ctx.textBaseline = "middle";
       ctx.fillText("ETA", 256, 123);
 
-      // 上下層大車窗與玻璃反光
       const glassGrad = ctx.createLinearGradient(0, 150, 0, 346);
       glassGrad.addColorStop(0, "#e0f2fe");
       glassGrad.addColorStop(1, "#7dd3fc");
       ctx.strokeStyle = "#1e293b";
       ctx.lineWidth = 6;
 
-      // 上層窗
       ctx.fillStyle = glassGrad;
       pathRoundRect(ctx, 138, 150, 236, 74, 24); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "rgba(255,255,255,0.45)";
       ctx.beginPath(); ctx.moveTo(168, 156); ctx.lineTo(196, 156); ctx.lineTo(168, 218); ctx.lineTo(146, 218); ctx.closePath(); ctx.fill();
 
-      // 金黃色腰帶
       const stripeGrad = ctx.createLinearGradient(117, 236, 395, 236);
       stripeGrad.addColorStop(0, "#fde047");
       stripeGrad.addColorStop(0.5, "#facc15");
@@ -2707,13 +3195,11 @@
       ctx.fillStyle = stripeGrad;
       ctx.fillRect(117, 236, 278, 20);
 
-      // 下層窗
       ctx.fillStyle = glassGrad;
       pathRoundRect(ctx, 138, 268, 236, 78, 24); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "rgba(255,255,255,0.45)";
       ctx.beginPath(); ctx.moveTo(168, 274); ctx.lineTo(196, 274); ctx.lineTo(168, 340); ctx.lineTo(146, 340); ctx.closePath(); ctx.fill();
 
-      // 6) 閃亮圓形大車燈 + 粉紅腮紅 + 微笑嘴
       const drawHeadlight = (cx, cy) => {
         ctx.fillStyle = "#fef08a";
         ctx.strokeStyle = "#f59e0b";
@@ -2725,12 +3211,10 @@
       drawHeadlight(164, 380);
       drawHeadlight(348, 380);
 
-      // 粉紅腮紅
       ctx.fillStyle = "rgba(253, 164, 175, 0.85)";
       ctx.beginPath(); ctx.ellipse(202, 392, 14, 8, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(310, 392, 14, 8, 0, 0, Math.PI * 2); ctx.fill();
 
-      // 開心笑臉
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 9;
       ctx.lineCap = "round";
@@ -2751,13 +3235,11 @@
         drawChibiBusIcon(hiRes);
         generatedIconDataUrl = hiRes.toDataURL("image/png");
 
-        // 設定瀏覽器 Favicon 及 iOS Add to Home Screen 圖示
         const favLink = $("appFavicon");
         const appleLink = $("appleTouchIcon");
         if (favLink) favLink.href = generatedIconDataUrl;
         if (appleLink) appleLink.href = generatedIconDataUrl;
 
-        // 動態產生 Android PWA Manifest
         const manifest = {
           name: "香港實時到站看板",
           short_name: "香港到站",
@@ -2773,7 +3255,6 @@
         const manifestLink = $("appManifest");
         if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
 
-        // 繪製彈窗內預覽圖示
         const previewCanvas = $("iconPreviewCanvas");
         if (previewCanvas) drawChibiBusIcon(previewCanvas);
       } catch (err) {
@@ -2803,10 +3284,11 @@
       renderLrtStationList();
       selectLrtRoute("507", 0);
 
-      // 背景同時預載三大資料庫，加快配對與綜合查詢
+      // 背景同時預載三大資料庫及運輸署特別交通消息
       ensureKmbInit().catch(() => {});
       ensureGmbInit().catch(() => {});
       ensureMtrBusDbLoaded().catch(() => {});
+      fetchTrafficNews(true);
 
       // 首頁預設直接進入「⭐ 常用」看板
       renderFavDashboard();
