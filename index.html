@@ -139,7 +139,7 @@
   <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-3.5 space-y-3.5">
 
     <!-- 頂部四大主分頁導覽（首頁預設：⭐ 常用） -->
-    <nav id="tabs" class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-card border border-borderc shadow-md">
+    <nav id="tabs" class="grid grid-cols-5 gap-1.5 p-1 rounded-2xl bg-card border border-borderc shadow-md">
       <button
         data-tab="fav"
         class="tab-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 bg-fav text-white shadow-sm"
@@ -164,7 +164,14 @@
       >
         <span>🚦 交通<span class="hidden sm:inline">消息</span></span>
         <span id="trafficBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none bg-rose-500 text-white">0</span>
+	  </button>
+      <button
+        data-tab="other"
+        class="tab-btn py-2 sm:py-2.5 px-1 sm:px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 text-slate-300 hover:text-white hover:bg-card2/60"
+      >
+        <span>🗂️ 其他</span>
       </button>
+	  
     </nav>
 
     <!-- ===================================================================== -->
@@ -464,6 +471,53 @@
       <div id="trafficList" class="space-y-2.5"></div>
     </section>
 
+    <!-- ===================================================================== -->
+    <!-- 5. ⋯ 其他（子菜單：公司shuttle班次）                                   -->
+    <!-- ===================================================================== -->
+    <section id="sec-other" class="hidden space-y-3.5">
+      <div class="bg-card border border-borderc rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+        <div class="text-xs text-slate-400">子菜單：</div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="subMenuShuttleBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-accent text-bg shadow-sm transition-all"
+          >
+            🚌 公司shuttle班次
+          </button>
+		  <button
+            id="subMenuFerryBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-card2 hover:bg-slate-600 text-slate-200 border border-borderc transition-all"
+          >
+            ⛴️ 渡輪班次
+          </button>
+        </div>
+      </div>
+
+      <div id="shuttleSchedulePanel" class="bg-card border border-borderc rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm sm:text-base font-extrabold text-white">🚌 公司shuttle班次</h2>
+          <span class="text-[11px] text-slate-400">按系統時間實時倒數</span>
+        </div>
+        <div id="shuttleCountdownList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="ferrySchedulePanel" class="hidden bg-card border border-borderc rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">⛴️ 渡輪班次</h2>
+            <p id="ferryDayTypeLabel" class="text-[11px] text-slate-400 mt-0.5"></p>
+          </div>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-bg border border-borderc text-xs font-bold text-amber-300 cursor-pointer select-none">
+            <input type="checkbox" id="ferryHolidayToggle" class="rounded bg-card2 border-borderc text-amber-500 focus:ring-amber-500" />
+            <span>公眾假期時間表</span>
+          </label>
+        </div>
+        <div id="ferryCountdownList" class="space-y-3.5"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- 備份／匯入／快取設定彈窗 -->
@@ -653,6 +707,7 @@
       { id: "tm_25", tab: "tuenmun", thread: "新墟返屋企", type: "lrt_route", route: "507", destLabel: "屯門碼頭", stopLabel: "河田", stationId: 70, dirIdx: 1, destHint: "屯門碼頭" },
       { id: "tm_26", tab: "tuenmun", thread: "新墟返屋企", type: "lrt_route", route: "507", destLabel: "屯門碼頭", stopLabel: "屯門站", stationId: 295, dirIdx: 1, destHint: "屯門碼頭" },
       { id: "tm_27", tab: "tuenmun", thread: "新墟返屋企", type: "lrt_route", route: "614", destLabel: "屯門碼頭", stopLabel: "杯渡", stationId: 300, dirIdx: 1, destHint: "屯門碼頭" },
+	  { id: "tm_27b", tab: "tuenmun", thread: "新墟返屋企", type: "lrt_route", route: "614P", destLabel: "屯門碼頭", stopLabel: "杯渡", stationId: 300, dirIdx: 1, destHint: "屯門碼頭" },
 
       // 上深圳 (4)
       { id: "tm_28", tab: "tuenmun", thread: "上深圳", type: "ctb", route: "B3", destLabel: "深圳灣口岸", stopLabel: "豐景園", destMatch: ["深圳灣"], stopMatch: ["豐景園"] },
@@ -2999,15 +3054,20 @@
           ? "bg-fav text-white shadow-sm font-extrabold"
           : (t === "search"
               ? "bg-accent text-bg shadow-sm font-extrabold"
-              : (t === "lrt" ? "bg-lrt text-white shadow-sm font-extrabold" : "bg-rose-600 text-white shadow-sm font-extrabold"));
+              : (t === "lrt"
+                  ? "bg-lrt text-white shadow-sm font-extrabold"
+                  : (t === "traffic"
+                      ? "bg-rose-600 text-white shadow-sm font-extrabold"
+                      : "bg-indigo-600 text-white shadow-sm font-extrabold")));
         btn.className = `tab-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm transition-all flex items-center justify-center gap-1 ${
           active ? activeStyle : "font-bold text-slate-300 hover:text-white hover:bg-card2/60"
         }`;
       });
-      ["fav", "search", "lrt", "traffic"].forEach(t => {
+      ["fav", "search", "lrt", "traffic","other"].forEach(t => {
         $(`sec-${t}`).classList.toggle("hidden", t !== targetTab);
       });
       if (targetTab === "fav") renderFavDashboard();
+	  if (targetTab === "other") renderOtherSchedules();
       if (targetTab === "traffic") {
         renderTrafficNewsView();
         if (!state.trafficLastFetch || Date.now() - state.trafficLastFetch > 60000) {
@@ -3015,6 +3075,188 @@
         }
       }
     }
+
+    $("subMenuShuttleBtn").onclick = () => {
+      $("shuttleSchedulePanel").classList.remove("hidden");
+    };
+	
+	function switchOtherSubMenu(target) {
+      const isShuttle = target === "shuttle";
+      $("shuttleSchedulePanel").classList.toggle("hidden", !isShuttle);
+      $("ferrySchedulePanel").classList.toggle("hidden", isShuttle);
+	  renderOtherSchedules();
+    
+
+      $("subMenuShuttleBtn").className = isShuttle
+        ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-accent text-bg shadow-sm transition-all"
+        : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-card2 hover:bg-slate-600 text-slate-200 border border-borderc transition-all";
+
+      $("subMenuFerryBtn").className = !isShuttle
+        ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-accent text-bg shadow-sm transition-all"
+        : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-card2 hover:bg-slate-600 text-slate-200 border border-borderc transition-all";
+    }
+
+    // =========================================================================
+    // 公司 Shuttle 與渡輪班次實時倒數
+    // =========================================================================
+    const SHUTTLE_SCHEDULES = [
+      { id: "ohf-tower", title: "OHF 至 TOWER", accent: "text-accent", times: ["11:15", "13:45", "15:00", "16:30"] },
+      { id: "tower-ohf", title: "TOWER 至 OHF", accent: "text-emerald-400", times: ["12:10", "14:20", "15:30"] }
+    ];
+
+    const FERRY_SCHEDULES = [
+      {
+        id: "central-hh",
+        title: "中環 — 紅磡",
+        titleColor: "text-accent",
+        // 星期日或公眾假期用 sunHol，其餘（星期一至六）用 monSat
+        getDirs: (day, isHoliday) => {
+          const useHol = isHoliday || day === 0;
+          return {
+            scheduleTag: useHol ? "星期日及公眾假期" : "星期一至六（假期除外）",
+            dirs: useHol ? [
+              { label: "由中環開出", accent: "text-amber-300", times: ["07:50", "08:30", "09:10", "10:30", "11:10", "11:50", "13:10", "14:00", "14:40", "16:00", "16:40", "18:00"] },
+              { label: "由紅磡開出", accent: "text-emerald-300", times: ["07:30", "08:10", "08:50", "10:10", "10:50", "11:30", "12:50", "13:30", "14:20", "15:40", "16:20", "17:40", "18:20"] }
+            ] : [
+              { label: "由中環開出", accent: "text-amber-300", times: ["07:50", "08:30", "09:10", "10:30", "11:10", "11:50", "13:10", "14:00", "14:40", "16:00", "16:40", "18:00", "18:40", "19:20"] },
+              { label: "由紅磡開出", accent: "text-emerald-300", times: ["07:30", "08:10", "08:50", "10:10", "10:50", "11:30", "12:50", "13:30", "14:20", "15:40", "16:20", "17:40", "18:20", "19:00"] }
+            ]
+          };
+        }
+      },
+      {
+        id: "np-hh",
+        title: "北角 — 紅磡",
+        titleColor: "text-sky-400",
+        // 星期六、日或公眾假期用 wkndHol，星期一至五用 weekday
+        getDirs: (day, isHoliday) => {
+          const useWknd = isHoliday || day === 0 || day === 6;
+          return {
+            scheduleTag: useWknd ? "星期六、日及公眾假期" : "星期一至五（公眾假期除外）",
+            dirs: useWknd ? [
+              { label: "由北角開出", accent: "text-amber-300", times: ["08:23", "08:53", "09:23", "09:53", "10:23", "10:53", "11:23", "11:53", "12:23", "12:53", "13:23", "13:53", "14:23", "14:53", "15:23", "15:53", "16:23", "16:53", "17:23", "17:53", "18:23", "18:53", "19:23"] },
+              { label: "由紅磡開出", accent: "text-emerald-300", times: ["08:05", "08:35", "09:05", "09:35", "10:05", "10:35", "11:05", "11:35", "12:05", "12:35", "13:05", "13:35", "14:05", "14:35", "15:05", "15:35", "16:05", "16:35", "17:05", "17:35", "18:05", "18:35", "19:05", "19:35"] }
+            ] : [
+              { label: "由北角開出", accent: "text-amber-300", times: ["07:23", "07:53", "08:23", "08:53", "09:23", "09:53", "10:23", "11:23", "12:23", "13:23", "14:23", "14:53", "15:23", "15:53", "16:23", "16:53", "17:23", "17:53", "18:23", "18:53", "19:23"] },
+              { label: "由紅磡開出", accent: "text-emerald-300", times: ["07:05", "07:35", "08:05", "08:35", "09:05", "09:35", "10:05", "10:35", "11:35", "12:35", "13:35", "14:35", "15:05", "15:35", "16:05", "16:35", "17:05", "17:35", "18:05", "18:35", "19:05", "19:35"] }
+            ]
+          };
+        }
+      }
+    ];
+
+    function calcScheduleCountdown(times) {
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const upcoming = [];
+
+      for (const t of times) {
+        const [hh, mm] = t.split(":").map(Number);
+        const targetSec = hh * 3600 + mm * 60;
+        const diffSec = targetSec - nowSec;
+        if (diffSec >= -30) { // 開出後 30 秒內仍顯示「即將開出」
+          const diffMin = Math.max(0, Math.ceil(diffSec / 60));
+          upcoming.push({ time: t, diffMin, isNow: diffMin <= 1 });
+        }
+      }
+      return upcoming;
+    }
+
+    function renderNextBadgesHtml(upcoming) {
+      if (!upcoming.length) {
+        return `<span class="text-xs font-semibold text-slate-500">今日尾班車已開出</span>`;
+      }
+      return upcoming.slice(0, 3).map((u, idx) => {
+        const minLabel = u.diffMin === 0 ? "即將開出" : `${u.diffMin} 分鐘`;
+        const mainStyle = idx === 0
+          ? (u.isNow ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300" : "bg-accent/15 border-accent/50 text-accent")
+          : "bg-card2 border-borderc text-slate-300";
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border ${mainStyle}">
+            <span class="text-xs font-mono font-extrabold text-white">${u.time}</span>
+            <span class="text-xs font-black tabular-nums">${minLabel}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAllTimesPillsHtml(times, nextTime) {
+      return times.map(t => {
+        const isNext = t === nextTime;
+        return `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono ${
+          isNext
+            ? "bg-accent text-bg font-black ring-1 ring-accent"
+            : "bg-card2/80 text-slate-400 border border-borderc/60"
+        }">${t}</span>`;
+      }).join("");
+    }
+
+    function renderOtherSchedules() {
+      // 1. 渲染公司 Shuttle 倒數
+      const shuttleBox = $("shuttleCountdownList");
+      if (shuttleBox) {
+        shuttleBox.innerHTML = SHUTTLE_SCHEDULES.map(s => {
+          const upcoming = calcScheduleCountdown(s.times);
+          const nextTime = upcoming[0]?.time || null;
+          return `
+            <div class="bg-bg/80 border border-borderc rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold ${s.accent}">${esc(s.title)}</span>
+                <span class="text-[10px] text-slate-400">未來班次</span>
+              </div>
+              <div class="space-y-1.5">${renderNextBadgesHtml(upcoming)}</div>
+              <div class="pt-2 border-t border-borderc/60">
+                <div class="text-[10px] text-slate-500 mb-1">全日時間表：</div>
+                <div class="flex flex-wrap gap-1">${renderAllTimesPillsHtml(s.times, nextTime)}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 2. 渲染渡輪倒數
+      const ferryBox = $("ferryCountdownList");
+      if (ferryBox) {
+        const now = new Date();
+        const day = now.getDay();
+        const dayNames = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+        const isHoliday = $("ferryHolidayToggle")?.checked || false;
+        $("ferryDayTypeLabel").textContent = `今日：${dayNames[day]}${isHoliday ? "（已套用公眾假期時間表）" : ""}`;
+
+        ferryBox.innerHTML = FERRY_SCHEDULES.map(route => {
+          const { scheduleTag, dirs } = route.getDirs(day, isHoliday);
+          const colsHtml = dirs.map(d => {
+            const upcoming = calcScheduleCountdown(d.times);
+            const nextTime = upcoming[0]?.time || null;
+            return `
+              <div class="bg-card2/60 border border-borderc/80 rounded-xl p-2.5 space-y-2">
+                <div class="text-xs font-extrabold ${d.accent}">${esc(d.label)}</div>
+                <div class="space-y-1.5">${renderNextBadgesHtml(upcoming)}</div>
+                <div class="pt-1.5 border-t border-borderc/60">
+                  <div class="text-[10px] text-slate-500 mb-1">全日班次：</div>
+                  <div class="flex flex-wrap gap-1">${renderAllTimesPillsHtml(d.times, nextTime)}</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="bg-bg/75 border border-borderc rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-sm font-extrabold ${route.titleColor}">${esc(route.title)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-card2 border border-borderc text-[10px] font-bold text-slate-300">${esc(scheduleTag)}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${colsHtml}</div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    $("ferryHolidayToggle")?.addEventListener("change", renderOtherSchedules);
+
+    $("subMenuShuttleBtn").onclick = () => switchOtherSubMenu("shuttle");
+    $("subMenuFerryBtn").onclick = () => switchOtherSubMenu("ferry");
 
     $("tabs").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-btn");
@@ -3092,6 +3334,8 @@
         }
       } else if (state.tab === "traffic") {
         fetchTrafficNews(!manual);
+      } else if (state.tab === "other"){
+        renderOtherSchedules();
       }
       if (manual) showToast("已更新實時數據");
     }
