@@ -160,7 +160,7 @@
       </button>
       <button
         data-tab="traffic"
-        class="tab-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 text-slate-300 hover:text-white hover:bg-card2/60"
+        class="tab-btn min-w-0 py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 text-slate-300 hover:text-white hover:bg-card2/60"
       >
         <span class="whitespace-nowrap shrink-0">🚦 交通<span class="hidden sm:inline">消息</span></span>
         <span id="trafficBadge" class="hidden shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none bg-rose-500 text-white">0</span>
@@ -621,7 +621,7 @@
     ];
 
     const FAV_STORAGE_KEY = "hk_transit_custom_favs_v4";
-    const PRESET_CACHE_KEY = "hk_transit_preset_resolved_v4";
+    const PRESET_CACHE_KEY = "hk_transit_preset_resolved_v5";
     const SCENE_STORAGE_KEY = "hk_transit_active_scene_v4";
     const REGION_ZH = { HKI: "港島", KLN: "九龍", NT: "新界" };
 
@@ -717,22 +717,22 @@
 
       // ===== Tab 4: 屯門轉車站 (14 條) =====
       // 返屯門 (5)
-      { id: "ic_01", tab: "interchange", thread: "返屯門", type: "kmb", route: "259D", destLabel: "屯門龍門居", stopLabel: "屯門公路轉車站", destMatch: ["龍門居"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_02", tab: "interchange", thread: "返屯門", type: "kmb", route: "60M", destLabel: "屯門站", stopLabel: "屯門公路轉車站", destMatch: ["屯門站"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_03", tab: "interchange", thread: "返屯門", type: "kmb", route: "60X", destLabel: "屯門市中心", stopLabel: "屯門公路轉車站", destMatch: ["屯門市中心"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_04", tab: "interchange", thread: "返屯門", type: "kmb", route: "61X", destLabel: "屯門市中心", stopLabel: "屯門公路轉車站", destMatch: ["屯門市中心"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_05", tab: "interchange", thread: "返屯門", type: "kmb", route: "263", destLabel: "屯門站", stopLabel: "屯門公路轉車站", destMatch: ["屯門站"], stopMatch: ["屯門公路轉車站", "轉車站"] },
+      { id: "ic_01", tab: "interchange", thread: "返屯門", type: "kmb", route: "259D", destLabel: "屯門龍門居", stopLabel: "屯門公路轉車站", destMatch: ["龍門居"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_02", tab: "interchange", thread: "返屯門", type: "kmb", route: "60M", destLabel: "屯門站", stopLabel: "屯門公路轉車站", destMatch: ["屯門站"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_03", tab: "interchange", thread: "返屯門", type: "kmb", route: "60X", destLabel: "屯門市中心", stopLabel: "屯門公路轉車站", destMatch: ["屯門市中心"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_04", tab: "interchange", thread: "返屯門", type: "kmb", route: "61X", destLabel: "屯門市中心", stopLabel: "屯門公路轉車站", destMatch: ["屯門市中心"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_05", tab: "interchange", thread: "返屯門", type: "kmb", route: "263", destLabel: "屯門站", stopLabel: "屯門公路轉車站", destMatch: ["屯門站"], stopMatch: ["屯門公路轉車站"] },
 
       // 出市區 (9)
-      { id: "ic_06", tab: "interchange", thread: "出市區", type: "kmb", route: "260X", destLabel: "紅磡站", stopLabel: "屯門公路轉車站", destMatch: ["紅磡"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_07", tab: "interchange", thread: "出市區", type: "kmb", route: "63X", destLabel: "高鐵西九龍站", stopLabel: "屯門公路轉車站", destMatch: ["西九龍", "佐敦"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_08", tab: "interchange", thread: "出市區", type: "kmb", route: "960", destLabel: "灣仔", stopLabel: "屯門公路轉車站", destMatch: ["會展", "灣仔"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_09", tab: "interchange", thread: "出市區", type: "kmb", route: "961", destLabel: "灣仔", stopLabel: "屯門公路轉車站", destMatch: ["灣仔", "會展"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_10", tab: "interchange", thread: "出市區", type: "kmb", route: "60M", destLabel: "荃灣站", stopLabel: "屯門公路轉車站", destMatch: ["荃灣"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_11", tab: "interchange", thread: "出市區", type: "kmb", route: "60X", destLabel: "高鐵西九龍站", stopLabel: "屯門公路轉車站", destMatch: ["西九龍", "佐敦"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_12", tab: "interchange", thread: "出市區", type: "kmb", route: "61X", destLabel: "九龍城碼頭", stopLabel: "屯門公路轉車站", destMatch: ["九龍城"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_13", tab: "interchange", thread: "出市區", type: "kmb", route: "263", destLabel: "沙田", stopLabel: "屯門公路轉車站", destMatch: ["沙田"], stopMatch: ["屯門公路轉車站", "轉車站"] },
-      { id: "ic_14", tab: "interchange", thread: "出市區", type: "kmb", route: "62X", destLabel: "鯉魚門", stopLabel: "屯門公路轉車站", destMatch: ["鯉魚門"], stopMatch: ["屯門公路轉車站", "轉車站"] }
+      { id: "ic_06", tab: "interchange", thread: "出市區", type: "kmb", route: "260X", destLabel: "紅磡站", stopLabel: "屯門公路轉車站", destMatch: ["紅磡"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_07", tab: "interchange", thread: "出市區", type: "kmb", route: "63X", destLabel: "高鐵西九龍站", stopLabel: "屯門公路轉車站", destMatch: ["西九龍", "佐敦"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_08", tab: "interchange", thread: "出市區", type: "kmb", route: "960", destLabel: "灣仔", stopLabel: "屯門公路轉車站", destMatch: ["會展", "灣仔"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_09", tab: "interchange", thread: "出市區", type: "kmb", route: "961", destLabel: "灣仔", stopLabel: "屯門公路轉車站", destMatch: ["灣仔", "會展"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_10", tab: "interchange", thread: "出市區", type: "kmb", route: "60M", destLabel: "荃灣站", stopLabel: "屯門公路轉車站", destMatch: ["荃灣"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_11", tab: "interchange", thread: "出市區", type: "kmb", route: "60X", destLabel: "高鐵西九龍站", stopLabel: "屯門公路轉車站", destMatch: ["西九龍", "佐敦"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_12", tab: "interchange", thread: "出市區", type: "kmb", route: "61X", destLabel: "九龍城碼頭", stopLabel: "屯門公路轉車站", destMatch: ["九龍城"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_13", tab: "interchange", thread: "出市區", type: "kmb", route: "263", destLabel: "沙田", stopLabel: "屯門公路轉車站", destMatch: ["沙田"], stopMatch: ["屯門公路轉車站"] },
+      { id: "ic_14", tab: "interchange", thread: "出市區", type: "kmb", route: "62X", destLabel: "鯉魚門", stopLabel: "屯門公路轉車站", destMatch: ["鯉魚門"], stopMatch: ["屯門公路轉車站"] }
     ];
 
     // =========================================================================
@@ -2804,7 +2804,7 @@
       if (activeItems.length > 0) {
         badge.textContent = activeItems.length > 99 ? "99+" : String(activeItems.length);
         badge.classList.remove("hidden");
-        badge.className = `px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none ${
+        badge.className = `shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none ${
           tmActiveItems.length > 0 ? "bg-rose-500 text-white animate-pulse" : "bg-amber-500 text-slate-950"
         }`;
       } else {
@@ -3059,7 +3059,7 @@
                   : (t === "traffic"
                       ? "bg-rose-600 text-white shadow-sm font-extrabold"
                       : "bg-indigo-600 text-white shadow-sm font-extrabold")));
-        btn.className = `tab-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm transition-all flex items-center justify-center gap-1 ${
+        btn.className = `tab-btn min-w-0 py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm transition-all flex items-center justify-center gap-1 ${
           active ? activeStyle : "font-bold text-slate-300 hover:text-white hover:bg-card2/60"
         }`;
       });
